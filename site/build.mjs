@@ -12,7 +12,7 @@
  * da página, chamada "Vamos olhar sua tesouraria?" e rodapé), como as demais páginas de
  * www.dexterityit.com.br:
  *   site/odoo-pagina-<slug>.html       a página da ferramenta, um por site/paginas/*.json
- *   site/odoo-pagina-ferramentas.html  a vitrine /ferramentas, com as quatro ferramentas MTM
+ *   site/odoo-pagina-ferramentas.html  a vitrine /ferramentas, com as três seções da vitrine
  *   site/odoo-rodape-ferramentas.html  a coluna "Ferramentas" do rodapé, para as demais páginas do site
  * O repositório é a fonte da verdade (MK-02-004): alterar o JSON, a casca ou este modelo, gerar e colar de
  * novo no Odoo — nunca editar o HTML direto no site.
@@ -138,6 +138,12 @@ const CATALOGO = {
     descricao: 'Cobre, alumínio, ouro e mais dez metais em Londres, Nova York, Xangai e São Paulo: preço por praça, curva de vencimentos e histórico.',
     etiquetas: ['LME · COMEX · SHFE · B3', 'Excel · CSV'],
   },
+  'comparar-financiamento': {
+    categoria: 'Crédito',
+    nome: 'Comparador de Financiamentos',
+    descricao: 'Simule e compare contratos do BNDES e de mercado — CDI, IPCA, TLP, pré e SOFR — pelo custo efetivo total, com fluxo de caixa e benchmark pela curva da B3.',
+    etiquetas: ['CET', 'Excel'],
+  },
   'cotacao-de-fundos': {
     categoria: 'Fundos',
     nome: 'Cotação de Fundos',
@@ -146,22 +152,30 @@ const CATALOGO = {
   },
 }
 
-/** Vitrine /ferramentas: primeiro o grupo das quatro MTM, depois as demais. */
+/** Vitrine /ferramentas: três seções desde 25/11/2026 (TAD-1988). `classe`: classe extra da grade; `estilo`: CSS emitido logo antes da grade do grupo. */
 const VITRINE = [
   {
     titulo: 'Marcação a mercado',
     texto: 'NDF, swap e opções de moeda com as curvas da B3 na data: memória de cálculo, contabilização CPC 48 e a linha da JBNPV do SAP.',
-    slugs: ['calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes', 'taxas-referenciais'],
+    slugs: ['calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes'],
   },
   {
-    titulo: 'Mercado e decisões',
-    texto: 'Renda fixa, câmbio, índices e derivativos listados para o dia a dia da tesouraria — e as contas de decisão do Vale a pena?',
-    slugs: ['vale-a-pena', 'calculadora-cdb', 'conversor-de-taxas', 'titulos-publicos', 'derivativos-listados-b3', 'cotacao-de-moedas', 'moedas-bndes', 'ibge', 'indicadores-economicos', 'commodities-agricolas', 'cotacao-de-metais', 'cotacao-de-fundos'],
+    titulo: 'Dados de mercado',
+    texto: 'Curvas da B3, títulos públicos, câmbio, índices, derivativos listados e commodities para o dia a dia da tesouraria — com histórico e, em várias séries, arquivos de carga para o SAP.',
+    slugs: ['taxas-referenciais', 'titulos-publicos', 'derivativos-listados-b3', 'cotacao-de-moedas', 'moedas-bndes', 'ibge', 'indicadores-economicos', 'commodities-agricolas', 'cotacao-de-metais', 'cotacao-de-fundos'],
+    estilo: '@media(min-width:901px){.dxt .dx-tools:not(.dx-tools--4)>.dx-tool:last-child:nth-child(3n+1){grid-column:1/-1}}',
+  },
+  {
+    titulo: 'Calculadoras e ferramentas',
+    texto: 'Contas do dia a dia: rendimento de CDB, conversão de taxas entre bases, comparação de financiamentos e as calculadoras de decisão do Vale a pena?',
+    slugs: ['vale-a-pena', 'calculadora-cdb', 'conversor-de-taxas', 'comparar-financiamento'],
+    classe: 'dx-tools--4',
+    estilo: '.dxt .dx-tools.dx-tools--4{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.dxt .dx-tools.dx-tools--4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.dxt .dx-tools.dx-tools--4{grid-template-columns:1fr}}',
   },
 ]
 
 /** Coluna "Ferramentas" do rodapé do site. */
-const RODAPE = ['vale-a-pena', 'calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes', 'taxas-referenciais', 'calculadora-cdb', 'conversor-de-taxas', 'titulos-publicos', 'derivativos-listados-b3', 'moedas-bndes', 'ibge', 'indicadores-economicos', 'commodities-agricolas', 'cotacao-de-metais', 'cotacao-de-fundos']
+const RODAPE = ['vale-a-pena', 'calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes', 'taxas-referenciais', 'calculadora-cdb', 'conversor-de-taxas', 'titulos-publicos', 'derivativos-listados-b3', 'moedas-bndes', 'ibge', 'indicadores-economicos', 'commodities-agricolas', 'cotacao-de-metais', 'comparar-financiamento', 'cotacao-de-fundos']
 
 const RE_RODAPE = /<div><h4>Ferramentas<\/h4><ul>[\s\S]*?<\/ul><\/div>/
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -431,8 +445,8 @@ ${ld(jsonld)}
 }
 
 function paginaVitrine() {
-  const comentario = `  Vitrine ${SITE}/ferramentas — página inteira, com as quatro ferramentas MTM (NDF, swap, opções de
-  moeda e Taxas Referenciais da B3). Gerado por site/build.mjs (CATALOGO e VITRINE, kit comum: sai igual
+  const comentario = `  Vitrine ${SITE}/ferramentas — página inteira, com as três seções da vitrine (Marcação a mercado,
+  Dados de mercado, Calculadoras e ferramentas). Gerado por site/build.mjs (CATALOGO e VITRINE, kit comum: sai igual
   nos quatro repositórios) e da casca do site (site/casca-site.html) — não editar aqui nem no Odoo.
 
   No Odoo: página /ferramentas › apagar todo o conteúdo e colar num único bloco Código Incorporado.
@@ -440,7 +454,7 @@ function paginaVitrine() {
   const miolo = `<header class="dx-phead"><div class="dx-wrap"><span class="dx-eyebrow">Ferramentas abertas · sem cadastro</span><h1>O que usamos, aberto para você usar.</h1><p>Calculadoras e séries de mercado que a gente construiu para o próprio trabalho e deixou público. Sem cadastro, sem custo, com as convenções do mercado brasileiro.</p></div></header>
 <section class="dx-section"><div class="dx-wrap">
 ${VITRINE.map(
-  (g, i) => `<div class="dx-sec-head${i ? ' dx-vit-grupo' : ''}"><h2>${esc(g.titulo)}</h2><p>${esc(g.texto)}</p></div><div class="dx-tools">
+  (g, i) => `<div class="dx-sec-head${i ? ' dx-vit-grupo' : ''}"><h2>${esc(g.titulo)}</h2><p>${esc(g.texto)}</p></div>${g.estilo ? `<style>${g.estilo}</style>` : ''}<div class="dx-tools${g.classe ? ` ${g.classe}` : ''}">
 ${g.slugs.map(cartao).join('\n')}
 </div>`,
 ).join('\n')}

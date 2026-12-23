@@ -64,6 +64,12 @@ const CATALOGO = {
     descricao: 'Prêmio e MtM de call e put de moeda por Black-76 sobre o forward da B3, com as gregas e a contabilização.',
     etiquetas: ['Black-76 · gregas', 'CPC 48 · JBNPV'],
   },
+  'fixacao-commodities': {
+    categoria: 'MTM · Commodities',
+    nome: 'Fixação e MtM de Commodities',
+    descricao: 'Quanto a safra já fixada ganha ou perde hoje, quanto falta fixar e a que preço médio, em bolsa e a termo, com os ajustes da B3.',
+    etiquetas: ['Ajustes B3', 'R$ e US$'],
+  },
   'taxas-referenciais': {
     categoria: 'Curvas · B3',
     nome: 'Taxas Referenciais da B3',
@@ -152,12 +158,17 @@ const CATALOGO = {
   },
 }
 
+/** Grade de quatro colunas; as três seções dividem a página, então basta emitir uma vez, na primeira que usa. */
+const ESTILO_QUATRO = '.dxt .dx-tools.dx-tools--4{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.dxt .dx-tools.dx-tools--4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.dxt .dx-tools.dx-tools--4{grid-template-columns:1fr}}'
+
 /** Vitrine /ferramentas: três seções desde 25/11/2026 (TAD-1988). `classe`: classe extra da grade; `estilo`: CSS emitido logo antes da grade do grupo. */
 const VITRINE = [
   {
     titulo: 'Marcação a mercado',
-    texto: 'NDF, swap e opções de moeda com as curvas da B3 na data: memória de cálculo, contabilização CPC 48 e a linha da JBNPV do SAP.',
-    slugs: ['calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes'],
+    texto: 'NDF, swap e opções de moeda com as curvas da B3 na data, com contabilização CPC 48 e a linha da JBNPV do SAP, e a fixação de commodities agrícolas com os ajustes do pregão. Tudo com memória de cálculo.',
+    slugs: ['calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes', 'fixacao-commodities'],
+    classe: 'dx-tools--4',
+    estilo: ESTILO_QUATRO,
   },
   {
     titulo: 'Dados de mercado',
@@ -170,12 +181,11 @@ const VITRINE = [
     texto: 'Contas do dia a dia: rendimento de CDB, conversão de taxas entre bases, comparação de financiamentos e as calculadoras de decisão do Vale a pena?',
     slugs: ['vale-a-pena', 'calculadora-cdb', 'conversor-de-taxas', 'comparar-financiamento'],
     classe: 'dx-tools--4',
-    estilo: '.dxt .dx-tools.dx-tools--4{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.dxt .dx-tools.dx-tools--4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.dxt .dx-tools.dx-tools--4{grid-template-columns:1fr}}',
   },
 ]
 
 /** Coluna "Ferramentas" do rodapé do site. */
-const RODAPE = ['vale-a-pena', 'calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes', 'taxas-referenciais', 'calculadora-cdb', 'conversor-de-taxas', 'titulos-publicos', 'derivativos-listados-b3', 'moedas-bndes', 'ibge', 'indicadores-economicos', 'commodities-agricolas', 'cotacao-de-metais', 'comparar-financiamento', 'cotacao-de-fundos']
+const RODAPE = ['vale-a-pena', 'calculadora-mtm-ndf', 'calculadora-mtm-swap', 'calculadora-mtm-opcoes', 'fixacao-commodities', 'taxas-referenciais', 'calculadora-cdb', 'conversor-de-taxas', 'titulos-publicos', 'derivativos-listados-b3', 'moedas-bndes', 'ibge', 'indicadores-economicos', 'commodities-agricolas', 'cotacao-de-metais', 'comparar-financiamento', 'cotacao-de-fundos']
 
 const RE_RODAPE = /<div><h4>Ferramentas<\/h4><ul>[\s\S]*?<\/ul><\/div>/
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -266,7 +276,7 @@ for (const p of paginas) {
   for (const k of ['slug', 'app', 'titulo', 'tituloSEO', 'metaDescricao', 'lead', 'categoria', 'descricaoCartao', 'etiquetas']) {
     if (!p[k]) throw new Error(`site/paginas/${p.slug ?? '?'}.json: falta o campo "${k}"`)
   }
-  if (!/^https:\/\/[^/]+$/.test(p.app)) throw new Error(`site/paginas/${p.slug}.json: "app" deve ser a origem https da ferramenta, sem barra no fim (ex.: https://new-mtm-ndf.vercel.app)`)
+  if (!/^https:\/\/[^/]+(\/[^/?#]+)*$/.test(p.app)) throw new Error(`site/paginas/${p.slug}.json: "app" deve ser o endereço https da ferramenta, com o caminho se ela não estiver na raiz e sem barra no fim (ex.: https://new-mtm-ndf.vercel.app)`)
   const c = CATALOGO[p.slug]
   const difere = !c || c.categoria !== p.categoria || c.nome !== p.titulo || c.descricao !== p.descricaoCartao || JSON.stringify(c.etiquetas) !== JSON.stringify(p.etiquetas)
   if (difere) throw new Error(`site/paginas/${p.slug}.json: categoria, título, descricaoCartao e etiquetas devem ser iguais à entrada "${p.slug}" do CATALOGO em site/build.mjs (kit comum) — a vitrine sai igual nos quatro repositórios`)

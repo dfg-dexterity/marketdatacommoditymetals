@@ -48,3 +48,8 @@
   roxo nota, cantos retos); conferir a 390 px sem rolagem horizontal e em `?embed=1`.
 - Referências públicas sempre `www.dexterityit.com.br/cotacao-de-metais`, nunca `*.vercel.app`.
 - Servidor local: `npm run dev` (ou `PORT=8161 npm run dev`). Reiniciar ao mudar arquivo de `lib/`.
+
+## Versão em inglês
+
+Texto de interface novo ou alterado precisa do par em inglês no dicionário de `assets/i18n-en.js` (carregado só com
+`?lang=en`; ver README › Versão em inglês). O cálculo não muda entre as línguas.
